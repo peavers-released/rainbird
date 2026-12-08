@@ -1,0 +1,35 @@
+{
+  "name": "rainbird-web",
+  "private": true,
+  "license": "MIT",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "The sprinkler dashboard: React and Astryx.",
+  "scripts": {
+    "theme": "astryx theme build src/theme/rainbird.ts",
+    "dev": "npm run theme && vite",
+    "build": "npm run theme && tsc -b && vite build",
+    "test": "npm run theme && vitest run",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@astryxdesign/core": "0.7.18-canary.gfca8508",
+    "@astryxdesign/theme-neutral": "0.7.18-canary.gfca8508",
+    "@fontsource-variable/inter": "^5.3.0",
+    "@fontsource/geist-mono": "^5.3.0",
+    "@stylexjs/stylex": "0.19.1",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "react-router": "^8.5.3"
+  },
+  "devDependencies": {
+    "@astryxdesign/cli": "0.7.18-canary.gfca8508",
+    "@types/node": "^22.20.5",
+    "@types/react": "^19.1.8",
+    "@types/react-dom": "^19.1.6",
+    "@vitejs/plugin-react": "^4.6.0",
+    "typescript": "~5.8.3",
+    "vite": "^7.0.4",
+    "vitest": "^3.2.7"
+  }
+}

@@ -1,0 +1,23 @@
+# Sprinklers on one machine: `docker compose up -d`, then open http://<this machine>:8080
+# and connect the controller. The api's data, PIN included, stays in the `rainbird-data` volume.
+services:
+  # The web image proxies /api to a host called `rainbird`, so keep this name.
+  rainbird:
+    image: peavers/rainbird:latest
+    restart: unless-stopped
+    volumes:
+      - rainbird-data:/data
+    # Anything from the README's Environment table, for example:
+    # environment:
+    #   TIME_ZONE: America/Chicago
+
+  web:
+    image: peavers/rainbird-web:latest
+    restart: unless-stopped
+    depends_on:
+      - rainbird
+    ports:
+      - "8080:8080"
+
+volumes:
+  rainbird-data:

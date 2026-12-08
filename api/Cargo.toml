@@ -1,0 +1,49 @@
+[package]
+name = "rainbird-api"
+version = "0.1.0"
+edition = "2024"
+authors = ["The Sprinklers contributors"]
+license = "MIT"
+publish = false
+repository = "https://github.com/peavers-released/rainbird"
+description = "The sprinkler controller's API: reads and drives a Rain Bird LNK WiFi controller over its local API, for the dashboard and for agents (MCP)."
+
+# A dependency nothing uses is build time, attack surface and a version to keep
+# current, for nothing. `clippy -- -D warnings` does not reach Cargo's own
+# warnings, so at "warn" they would pile up unseen.
+[lints.cargo]
+unused_dependencies = "deny"
+
+# `dead_code` does not fire on a `pub` item; in a binary `pub` means nothing, so
+# `unreachable_pub` is the half that lets it see them. The two work as a pair.
+[lints.rust]
+unreachable_pub = "warn"
+
+# Everything from crates.io, so the image builds with no credential.
+[dependencies]
+axum = "0.8"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "signal", "sync", "time"] }
+tower-http = { version = "0.6", features = ["trace"] }
+# The controller serves its own self-signed certificate. Its bodies are sealed
+# under the PIN (controller.rs), so TLS here is transport, not trust.
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# The controller's wire format: AES-256-CBC under SHA-256 of the PIN.
+aes = "0.8"
+cbc = "0.1"
+sha2 = "0.10"
+getrandom = "0.3"
+
+# Reading the water utility's stage from its web pages (restrictions.rs).
+regex-lite = "0.1"
+
+anyhow = "1"
+thiserror = "2"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "sqlite", "migrate", "macros"] }
+# The household's time zone, to keep the controller's clock (clock.rs). The
+# zone database is bundled: the image has no /usr/share/zoneinfo.
+jiff = { version = "1.1.0", default-features = false, features = ["std", "tz-system", "tzdb-bundle-always"] }

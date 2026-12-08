@@ -1,0 +1,6 @@
+# Never resolve a crates.io release younger than three days: most malicious or
+# broken publishes are yanked inside that window. Versions already in Cargo.lock
+# are untouched. One-off override:
+#   CARGO_RESOLVER_INCOMPATIBLE_PUBLISH_AGE=allow cargo update <crate>
+[registry]
+global-min-publish-age = "3 days"

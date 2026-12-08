@@ -1,0 +1,20 @@
+/api/target
+node_modules/
+/web/dist
+.DS_Store
+.env
+.env.*
+!.env.example
+.idea/
+# Vite dev-server cache
+.vite/
+# Saved profiles from a local `cargo run`
+/api/profiles.json
+# Built from web/src/theme/rainbird.ts by `npm run theme`
+/web/src/theme/rainbird.js
+/web/src/theme/rainbird.css
+/web/src/theme/rainbird.d.ts
+/web/src/theme/rainbird.css.d.ts
+/web/src/theme/rainbird.variants.d.ts
+# The api's data directory from a local `cargo run`
+/api/data/

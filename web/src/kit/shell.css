@@ -1,0 +1,613 @@
+/*
+ * The frame and the motion: what the theme's component overrides cannot say.
+ * The chrome (the rail, the inset page panel, the bar above the page, the
+ * sub-nav), sized and coloured from the theme's `--rb-*`
+ * tokens (src/theme/rainbird.ts), and how things arrive: a
+ * page settles in, its panels one after another; an area's pages slide in
+ * beside it; whatever finishes loading fades up where it lands. Durations and
+ * curves are the theme's motion tokens (rainbird.ts `motion`), so retuning the
+ * theme retunes these. Hovers and presses stay quick (the theme's own
+ * transitions); nothing here blocks a click. Reduce Motion turns every
+ * entrance off and leaves the page where it would have landed.
+ */
+
+/* ── The inset page panel ─────────────────────────────────────────────────── */
+
+.astryx-app-shell-main {
+  background-color: var(--rb-chrome);
+}
+
+.area-frame {
+  background-color: var(--rb-frame);
+  /* A ring drawn outside, so the bar inside lines up with the rail's head. */
+  box-shadow: 0 0 0 1px var(--rb-frame-line);
+  border-radius: calc(var(--radius-container) * 1.5);
+  margin: var(--spacing-2) var(--spacing-2) var(--spacing-2) 0;
+  block-size: calc(100% - 2 * var(--spacing-2));
+  overflow: hidden;
+}
+
+@media (width < 64rem) {
+  .area-frame {
+    margin: 0;
+    block-size: 100%;
+    box-shadow: none;
+    border-radius: 0;
+  }
+}
+
+/* Shared page rhythm: a readable introduction, actions, then headline figures. */
+.page-enter,
+.page-head,
+.page-head-copy,
+.page-head-actions {
+  min-inline-size: 0;
+}
+
+.page-head-copy {
+  flex: 1 1 var(--rb-heading-width);
+}
+
+.page-description,
+.section-description {
+  max-inline-size: var(--rb-copy-width);
+  text-wrap: pretty;
+}
+
+.page-head-actions {
+  max-inline-size: 100%;
+}
+
+.page-figures > * {
+  min-inline-size: 0;
+  flex: 0 1 auto;
+}
+
+/* ── Sections: open, a hairline above each ─────────────────────────────────── */
+
+/*
+ * A page is one sheet divided into parts: a section has no panel and no
+ * fill, only a hairline across the page above it and the same room either
+ * side of that line, whatever gap the page's own stack was given. The first
+ * one's line sets the page head off from what it heads.
+ *
+ * Every rule on a page shares one edge: a table's rows reach 8px past its
+ * words on each side (Astryx pads a table's outer cells by the container's
+ * padding, at least 8px, and bleeds the table out by as much), so a section
+ * says its padding is 8px and draws its hairline 8px past its words too.
+ */
+.section {
+  --container-padding-inline-start: var(--spacing-2);
+  --container-padding-inline-end: var(--spacing-2);
+  position: relative;
+  padding-block-start: var(--spacing-8);
+}
+
+.section::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: calc(-1 * var(--spacing-2));
+  border-block-start: 1px solid var(--color-border);
+}
+
+.page-enter .astryx-stack:has(> .section) {
+  gap: var(--spacing-8);
+}
+
+@media (max-width: 767px) {
+  .section {
+    padding-block-start: var(--spacing-6);
+  }
+  .page-enter .astryx-stack:has(> .section) {
+    gap: var(--spacing-6);
+  }
+}
+
+/* ── The rail: the sidebar ──────────────────────────────────────────────── */
+
+/*
+ * 232px with 8px all round; each group 4px/8px inside that, so a row starts
+ * 16px in, 32px tall, its icon 8px into the row and its name 8px after the
+ * icon. Rows are the secondary ink at rest; hovered or current, the ink on
+ * the next step up, the current one medium. Folded: 66px, 32px squares.
+ */
+.rail {
+  inline-size: var(--rb-rail-width);
+  block-size: 100%;
+  padding: var(--spacing-2);
+  background-color: var(--rb-chrome);
+  overflow: hidden;
+}
+
+.rail[data-folded] {
+  inline-size: var(--rb-rail-folded);
+}
+
+.rail-head {
+  flex-shrink: 0;
+  min-block-size: var(--rb-bar-height);
+  padding-inline: var(--spacing-2);
+}
+
+.rail-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  min-block-size: var(--rb-control-height);
+  padding-inline: var(--spacing-1-5);
+  border-radius: var(--radius-element);
+  color: var(--color-text-primary);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.rail-wordmark {
+  font-size: var(--rb-text-brand);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: -0.025em;
+}
+
+.rail[data-folded] .rail-brand {
+  padding-inline: 0;
+  margin-inline: auto;
+}
+
+.rail[data-folded] .rail-wordmark {
+  display: none;
+}
+
+.rail-group {
+  padding: var(--spacing-1) var(--spacing-2);
+}
+
+.rail .rail-menu {
+  gap: 1px;
+}
+
+.rail-link {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  min-block-size: var(--rb-control-height);
+  padding: var(--spacing-2);
+  border-radius: var(--radius-element);
+  font-size: var(--rb-text-nav);
+  line-height: var(--spacing-5);
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  transition-property: background-color, color;
+  transition-duration: var(--duration-fast-min);
+  transition-timing-function: var(--ease-standard);
+}
+
+.rail-link > svg {
+  flex-shrink: 0;
+  inline-size: var(--spacing-4);
+  block-size: var(--spacing-4);
+}
+
+.rail-link:hover {
+  background-color: var(--rb-rail-accent);
+  color: var(--color-text-primary);
+}
+
+.rail-link[aria-current="page"] {
+  background-color: var(--rb-rail-accent);
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-medium);
+}
+
+.rail-link:focus-visible,
+.rail-brand:focus-visible {
+  outline: 2px solid var(--focus-outline-color);
+  outline-offset: -2px;
+}
+
+.rail-label {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rail[data-folded] .rail-link {
+  inline-size: var(--rb-control-height);
+}
+
+.rail[data-folded] .rail-label {
+  display: none;
+}
+
+/* The controller, under a hairline at the rail's foot. */
+.rail-foot {
+  margin-block-start: auto;
+  padding: var(--spacing-2);
+}
+
+.rail-status {
+  border-block-start: 1px solid var(--color-border);
+  padding-block-start: var(--spacing-2);
+}
+
+.rail-status-name {
+  font-size: var(--rb-text-nav);
+  font-weight: var(--font-weight-medium);
+}
+
+.rail-status > .astryx-stack,
+.rail-status-details {
+  min-inline-size: 0;
+}
+
+.rail-status-host {
+  font-size: var(--rb-text-micro);
+  color: var(--color-text-secondary);
+}
+
+/* ── The bar above the page ─────────────────────────────────────────────── */
+
+.area-bar {
+  min-block-size: var(--rb-bar-height);
+  padding-inline: var(--spacing-4);
+}
+
+.area-bar-toggle {
+  margin-inline-start: calc(-1 * var(--spacing-1));
+  color: var(--color-text-secondary);
+}
+
+.area-bar-rule {
+  block-size: var(--spacing-4);
+  align-self: center;
+}
+
+.area-bar .area-bar-titles {
+  align-items: baseline;
+  gap: calc(var(--spacing-2) + var(--spacing-0-5));
+  min-inline-size: 0;
+}
+
+.area-bar-title {
+  font-size: var(--font-size-lg);
+  line-height: var(--spacing-6);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+}
+
+.area-bar-meta {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* What the page is about in time ("Now", "This week"), at the bar's far end. */
+.area-bar-end {
+  margin-inline-start: auto;
+  min-inline-size: 0;
+  flex-shrink: 0;
+}
+
+/* The controls keep their size; the page's name gives way first. */
+.area-bar-end > * {
+  flex-shrink: 0;
+}
+
+.area-bar .area-bar-titles {
+  flex-shrink: 1;
+  overflow: hidden;
+}
+
+.area-bar-period {
+  min-inline-size: 0;
+  flex-shrink: 1;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  max-inline-size: var(--rb-toolbar-date-width);
+  text-align: end;
+  text-wrap: balance;
+}
+
+.nav-control,
+.nav-search {
+  min-block-size: var(--rb-toolbar-control-height);
+}
+
+.nav-search {
+  min-inline-size: var(--rb-toolbar-control-height);
+  color: var(--color-text-secondary);
+}
+
+@media (width < 64rem) {
+  .area-bar {
+    gap: var(--spacing-2);
+  }
+
+  .area-bar .area-bar-titles {
+    flex-wrap: wrap;
+    padding-block: var(--spacing-2);
+  }
+
+  .area-bar-title {
+    font-size: var(--font-size-md);
+  }
+
+  .area-bar-end {
+    max-inline-size: 55%;
+  }
+
+  .area-bar-period {
+    white-space: normal;
+  }
+}
+
+@media (width < 24rem) {
+  .phone-brand .rail-wordmark {
+    display: none;
+  }
+}
+
+/* ── The sub-nav: an area's list of pages ───────────────────────────────── */
+
+/* Group labels lead; indented page links and a current-page marker sit below. */
+.subnav {
+  --subnav-inset: calc(var(--spacing-2) + var(--spacing-0-5));
+  gap: var(--rb-subnav-group-gap);
+}
+
+.subnav-group + .subnav-group {
+  padding-block-start: var(--rb-subnav-group-gap);
+  border-block-start: 1px solid var(--color-border);
+}
+
+.subnav-label {
+  padding: 0 var(--subnav-inset) var(--spacing-2);
+  font-size: var(--rb-text-micro);
+  line-height: var(--spacing-5);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--rb-subnav-tracking);
+  text-transform: uppercase;
+  color: var(--rb-subnav-heading);
+}
+
+.subnav-link {
+  position: relative;
+  display: block;
+  min-block-size: var(--rb-control-height);
+  padding: var(--spacing-1-5) var(--subnav-inset);
+  padding-inline-start: calc(var(--subnav-inset) + var(--rb-subnav-indent));
+  border-radius: var(--radius-element);
+  font-size: var(--rb-text-nav);
+  line-height: var(--spacing-5);
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  transition-property: background-color, color;
+  transition-duration: var(--duration-fast-min);
+  transition-timing-function: var(--ease-standard);
+}
+
+.subnav-link:hover {
+  background-color: var(--rb-subnav-hover);
+  color: var(--color-text-primary);
+}
+
+.subnav-link[aria-current="page"] {
+  background-color: var(--rb-subnav-current);
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-semibold);
+}
+
+.subnav-link[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: var(--spacing-1-5);
+  inset-block: var(--spacing-2);
+  inline-size: var(--spacing-0-5);
+  border-radius: var(--radius-element);
+  background-color: var(--rb-subnav-marker);
+}
+
+.subnav-link:focus-visible {
+  outline: 2px solid var(--focus-outline-color);
+  outline-offset: -2px;
+}
+
+/* ── Keyframes ────────────────────────────────────────────────────────────── */
+
+@keyframes rb-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--spacing-2));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes rb-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(calc(-1 * var(--spacing-2)));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes rb-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--duration-medium-min);
+  animation-timing-function: var(--ease-standard);
+}
+
+/* ── Entrances, for those who have not asked for less motion ──────────────── */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* A page: its head and each panel rise in turn, a beat apart. */
+  .page-enter > * > * {
+    animation: rb-rise var(--duration-medium-min) var(--ease-entrance) both;
+  }
+  .page-enter > * > :nth-child(2) { animation-delay: 40ms; }
+  .page-enter > * > :nth-child(3) { animation-delay: 80ms; }
+  .page-enter > * > :nth-child(4) { animation-delay: 120ms; }
+  .page-enter > * > :nth-child(5) { animation-delay: 160ms; }
+  .page-enter > * > :nth-child(n + 6) { animation-delay: 200ms; }
+
+  /* An area's pages: each group slides in from the rail's side. */
+  .subnav-group {
+    animation: rb-slide-in var(--duration-fast-max) var(--ease-entrance) both;
+  }
+  .subnav-group:nth-child(2) { animation-delay: 30ms; }
+  .subnav-group:nth-child(3) { animation-delay: 60ms; }
+  .subnav-group:nth-child(n + 4) { animation-delay: 90ms; }
+
+  /* The rail folding to its icons and back. */
+  .rail {
+    transition: inline-size var(--duration-fast-max) var(--ease-move);
+  }
+
+  /* The page's name in the bar, as it changes. */
+  .motion-fade {
+    animation: rb-fade var(--duration-fast) var(--ease-standard) both;
+  }
+
+  /* Whatever arrives once its data does: a table, a note, an empty state. */
+  .section .astryx-table,
+  .page-enter .astryx-banner,
+  .page-enter .astryx-empty-state {
+    animation: rb-fade var(--duration-fast-max) var(--ease-standard) both;
+  }
+}
+
+/* ── Settings rows: copy on the left, the control on the right ─────────────── */
+
+.setting-row + .setting-row {
+  border-block-start: 1px solid var(--color-border);
+}
+
+.setting-row-copy {
+  flex: 1 1 22rem;
+  min-inline-size: 0;
+}
+
+.setting-row-control {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+}
+
+/* ── The week: a column a day, starts as blocks along the day ──────────────── */
+
+.week-track {
+  display: block;
+  inline-size: 100%;
+  block-size: var(--rb-week-lane);
+  border-radius: var(--radius-inner);
+  overflow: hidden;
+}
+
+.week-track-ground {
+  fill: var(--rb-week-track);
+}
+
+.week-run {
+  fill: var(--rb-signal);
+}
+
+.week-run[data-past] {
+  opacity: 0.4;
+}
+
+.week-now {
+  fill: var(--color-text-primary);
+}
+
+.week-day-label {
+  flex: 0 0 7.5rem;
+}
+
+.week-day {
+  flex: 1 1 20rem;
+  min-inline-size: 0;
+}
+
+/* Narrow enough that each day's name sits above its track (label, gap and
+   the track's 20rem): the hours then span the whole width too. */
+.week {
+  container-type: inline-size;
+}
+
+@container (width < 28.5rem) {
+  .week-axis-gap {
+    display: none;
+  }
+}
+
+.week-hours {
+  font-family: var(--font-family-code);
+  font-size: var(--rb-text-micro);
+  color: var(--color-text-disabled);
+}
+
+/* Times, zones and addresses read in mono, as Darkroom's paths and sizes do. */
+.mono {
+  font-family: var(--font-family-code);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── First-run setup: one panel in the middle of the room ───────────────────── */
+
+.setup {
+  min-block-size: 100dvh;
+  background-color: var(--rb-chrome);
+}
+
+.setup-panel {
+  inline-size: min(30rem, 100%);
+  background-color: var(--rb-frame);
+  box-shadow: 0 0 0 1px var(--rb-frame-line);
+  border-radius: calc(var(--radius-container) * 1.5);
+}
+
+/* Water running, in the bar: a quiet pill, the one place the signal blue sits in the chrome. */
+.watering-pill {
+  min-inline-size: 0;
+  padding-inline: var(--spacing-2) var(--spacing-0-5);
+  border-radius: 999px;
+  background-color: var(--rb-signal-soft);
+}
+
+/* ── Home: what is happening now, in one line ───────────────────────────────── */
+
+.home-now-label {
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.home-now-label[data-tone="water"] {
+  color: var(--rb-signal);
+}
+
+.home-now-label[data-tone="warning"] {
+  color: var(--color-text-warning);
+}
+
+/* The run's name in the sentence, in the colour runs have in the week. */
+.home-run {
+  color: var(--rb-signal);
+}
