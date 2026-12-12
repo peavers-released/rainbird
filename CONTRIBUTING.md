@@ -215,6 +215,8 @@ Pages read it with `useLive()` rather than fetching their own copy.
 ## Checking a change
 
 - api: in `api/`, `cargo fmt && cargo clippy --all-targets -- -D warnings && cargo test`.
+  The MCP tools are tested through JSON-RPC against a fake controller (`controller/fake.rs`): a new
+  tool needs a test in `mcp/tests.rs` and all four of MCP's hints.
 - web: in `web/`, `npm install --no-audit --no-fund`, `npm test`, `npm run build`, then
   `npx astryx doctor --built .`.
 - Against a real controller: `cp api/.env.example api/.env`, fill in the address and PIN, then
