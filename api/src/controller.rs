@@ -33,7 +33,7 @@ const RPC_BUSY: i64 = -32002;
 /// How long one request may take before the controller counts as not answering.
 const TIMEOUT: Duration = Duration::from_secs(10);
 /// Room between two requests: the module drops a client that talks too fast.
-const SPACING: Duration = Duration::from_millis(250);
+const SPACING: Duration = Duration::from_millis(if cfg!(test) { 0 } else { 250 });
 /// Tries for a request the module says it is too busy for.
 const ATTEMPTS: u32 = 4;
 /// Tries for a request that got no answer. The module's TLS handshake alone
@@ -250,6 +250,9 @@ fn unanswered(e: &reqwest::Error) -> ControllerError {
     };
     ControllerError::Unreachable(why)
 }
+
+#[cfg(test)]
+pub(crate) mod fake;
 
 #[cfg(test)]
 mod tests {

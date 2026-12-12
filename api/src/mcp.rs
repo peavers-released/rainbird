@@ -215,7 +215,9 @@ fn discover() -> Value {
     })
 }
 
-/// Every tool, with its schema and MCP's hints about what it changes.
+/// Every tool, with its schema and MCP's hints about what it changes. Each
+/// says all four: a hint left out reads as its default, and the defaults are
+/// the worst case (writes, destructive, open world).
 fn tools() -> Value {
     let nothing = json!({ "type": "object", "properties": {}, "additionalProperties": false });
     // One run, whole: what `set_run` sets.
@@ -283,13 +285,14 @@ fn tools() -> Value {
             "name": "status",
             "title": "Sprinkler status",
             "description": "Every zone and whether it is watering now, the rain sensor, and the rain delay.",
+            "annotations": { "title": "Sprinkler status", "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false },
             "inputSchema": nothing,
-            "annotations": { "title": "Sprinkler status", "readOnlyHint": true, "openWorldHint": false },
         },
         {
             "name": "start_zone",
             "title": "Water a zone",
             "description": "Water one zone now for a number of minutes. Stops whatever else was running.",
+            "annotations": { "title": "Water a zone", "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": false },
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -299,19 +302,19 @@ fn tools() -> Value {
                 "required": ["zone", "minutes"],
                 "additionalProperties": false,
             },
-            "annotations": { "title": "Water a zone", "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": false },
         },
         {
             "name": "stop_watering",
             "title": "Stop watering",
             "description": "Stop all watering now, manual or scheduled.",
-            "inputSchema": nothing,
             "annotations": { "title": "Stop watering", "readOnlyHint": false, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false },
+            "inputSchema": nothing,
         },
         {
             "name": "set_rain_delay",
             "title": "Pause watering",
             "description": "Pause scheduled watering for a number of days. 0 resumes it.",
+            "annotations": { "title": "Pause watering", "readOnlyHint": false, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false },
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -320,12 +323,12 @@ fn tools() -> Value {
                 "required": ["days"],
                 "additionalProperties": false,
             },
-            "annotations": { "title": "Pause watering", "readOnlyHint": false, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false },
         },
         {
             "name": "rename_zone",
             "title": "Rename a zone",
             "description": "Give a zone a name. An empty name goes back to its number.",
+            "annotations": { "title": "Rename a zone", "readOnlyHint": false, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false },
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -335,31 +338,31 @@ fn tools() -> Value {
                 "required": ["zone", "name"],
                 "additionalProperties": false,
             },
-            "annotations": { "title": "Rename a zone", "readOnlyHint": false, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false },
         },
         {
             "name": "schedules",
             "title": "Schedules and runs",
             "description": "Every schedule with its runs, and which schedule is in use (`in_use`). Each run has its id, name, days, start times and minutes per zone, and the controller slot that holds it now (`slot`). `rules` lists the water restriction rules a schedule can be for. `sync` says whether the controller has every change yet (synced, pending or failing, with the error), each run's `pending` whether it waits for its change, `drift` lists runs someone changed at the controller that the app's replaced, and `clash` says when more runs water at once than the controller holds.",
+            "annotations": { "title": "Schedules and runs", "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false },
             "inputSchema": nothing,
-            "annotations": { "title": "Schedules and runs", "readOnlyHint": true, "openWorldHint": false },
         },
         {
             "name": "add_schedule",
             "title": "Add a schedule",
             "description": "Add a schedule: empty, or with a copy of every run in `copy_of`. It is not in use until `use_schedule` puts it in use.",
+            "annotations": { "title": "Add a schedule", "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": false },
             "inputSchema": {
                 "type": "object",
                 "properties": { "name": schedule_name, "copy_of": schedule_ref },
                 "required": ["name"],
                 "additionalProperties": false,
             },
-            "annotations": { "title": "Add a schedule", "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": false },
         },
         {
             "name": "change_schedule",
             "title": "Rename a schedule or set its rule",
             "description": "Rename a schedule, or set the water restriction rule it is for: when the utility's stage calls for that rule, it goes in use. null clears the rule. A rule another schedule had moves to this one.",
+            "annotations": { "title": "Rename a schedule or set its rule", "readOnlyHint": false, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false },
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -370,62 +373,62 @@ fn tools() -> Value {
                 "required": ["schedule"],
                 "additionalProperties": false,
             },
-            "annotations": { "title": "Rename a schedule or set its rule", "readOnlyHint": false, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false },
         },
         {
             "name": "use_schedule",
             "title": "Put a schedule in use",
             "description": "Put a schedule in use: its runs water and every other schedule's stop. The app keeps it at once and the controller gets it in the background: `schedules` shows when it has arrived.",
+            "annotations": { "title": "Put a schedule in use", "readOnlyHint": false, "destructiveHint": true, "idempotentHint": true, "openWorldHint": false },
             "inputSchema": {
                 "type": "object",
                 "properties": { "schedule": schedule_ref },
                 "required": ["schedule"],
                 "additionalProperties": false,
             },
-            "annotations": { "title": "Put a schedule in use", "readOnlyHint": false, "destructiveHint": true, "idempotentHint": true, "openWorldHint": false },
         },
         {
             "name": "delete_schedule",
             "title": "Delete a schedule",
             "description": "Delete a schedule and its runs. The schedule in use cannot be deleted.",
+            "annotations": { "title": "Delete a schedule", "readOnlyHint": false, "destructiveHint": true, "idempotentHint": true, "openWorldHint": false },
             "inputSchema": {
                 "type": "object",
                 "properties": { "schedule": schedule_ref },
                 "required": ["schedule"],
                 "additionalProperties": false,
             },
-            "annotations": { "title": "Delete a schedule", "readOnlyHint": false, "destructiveHint": true, "idempotentHint": true, "openWorldHint": false },
         },
         {
             "name": "add_run",
             "title": "Add a run",
             "description": "Add a run to a schedule, the one in use unless `schedule` names another: a name, the days it waters on, its start times, and minutes per start for each zone. Refused if more runs would water at once than the controller holds.",
-            "inputSchema": fields(json!({ "schedule": schedule_ref, "name": run_name }), &["name", "starts", "run_times"]),
             "annotations": { "title": "Add a run", "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": false },
+            "inputSchema": fields(json!({ "schedule": schedule_ref, "name": run_name }), &["name", "starts", "run_times"]),
         },
         {
             "name": "set_run",
             "title": "Change a run",
             "description": "Replace one run: the days it waters on, its start times, and minutes per start for each zone, and its name if given. Zones left out are taken out of the run; no start times leaves it idle. The app keeps it at once and sends it to the controller in the background: `schedules` shows when it has arrived.",
-            "inputSchema": fields(json!({ "run": which, "name": run_name }), &["run", "starts", "run_times"]),
             "annotations": { "title": "Change a run", "readOnlyHint": false, "destructiveHint": true, "idempotentHint": true, "openWorldHint": false },
+            "inputSchema": fields(json!({ "run": which, "name": run_name }), &["run", "starts", "run_times"]),
         },
         {
             "name": "delete_run",
             "title": "Delete a run",
             "description": "Delete a run from its schedule.",
+            "annotations": { "title": "Delete a run", "readOnlyHint": false, "destructiveHint": true, "idempotentHint": true, "openWorldHint": false },
             "inputSchema": {
                 "type": "object",
                 "properties": { "run": which },
                 "required": ["run"],
                 "additionalProperties": false,
             },
-            "annotations": { "title": "Delete a run", "readOnlyHint": false, "destructiveHint": true, "idempotentHint": true, "openWorldHint": false },
         },
         {
             "name": "set_rain_sensor",
             "title": "Obey or ignore the rain sensor",
             "description": "Obey the rain sensor (scheduled runs are skipped while it reports rain) or ignore it (they go ahead whatever it reports). Sent to the controller in the background; `status` shows `rain_sensor_pending` until it arrives.",
+            "annotations": { "title": "Obey or ignore the rain sensor", "readOnlyHint": false, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false },
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -434,21 +437,20 @@ fn tools() -> Value {
                 "required": ["enabled"],
                 "additionalProperties": false,
             },
-            "annotations": { "title": "Obey or ignore the rain sensor", "readOnlyHint": false, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false },
         },
         {
             "name": "restrictions",
             "title": "Water restrictions",
             "description": "The water utility's restriction stage as last checked, the rule it calls for, the schedule set for that rule, and the schedule last put in use for it.",
+            "annotations": { "title": "Water restrictions", "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false },
             "inputSchema": nothing,
-            "annotations": { "title": "Water restrictions", "readOnlyHint": true, "openWorldHint": true },
         },
         {
             "name": "check_restrictions",
             "title": "Check the water restrictions",
             "description": "Read the restriction stage from the utility's website now and, if it calls for a different rule than the one last followed, put the schedule set for that rule in use.",
-            "inputSchema": nothing,
             "annotations": { "title": "Check the water restrictions", "readOnlyHint": false, "destructiveHint": true, "idempotentHint": true, "openWorldHint": true },
+            "inputSchema": nothing,
         },
     ])
 }
@@ -616,43 +618,4 @@ fn failure(id: Value, code: i64, message: &str, data: Option<Value>) -> Response
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn initialize_offers_a_version_it_speaks() {
-        assert_eq!(
-            initialize(&json!({ "protocolVersion": "2025-06-18" }))["protocolVersion"],
-            "2025-06-18"
-        );
-        assert_eq!(
-            initialize(&json!({ "protocolVersion": "1999-01-01" }))["protocolVersion"],
-            SESSIONED[0]
-        );
-    }
-
-    #[test]
-    fn stateless_requests_must_agree_with_their_header() {
-        let meta = json!({ "_meta": { VERSION_META: STATELESS } });
-        let mut h = HeaderMap::new();
-        assert_eq!(
-            revision(&h, "tools/list", &meta).unwrap_err().0,
-            HEADER_MISMATCH
-        );
-        h.insert("mcp-protocol-version", HeaderValue::from_static(STATELESS));
-        assert!(revision(&h, "tools/list", &meta).unwrap());
-        assert!(!revision(&HeaderMap::new(), "initialize", &json!({})).unwrap());
-    }
-
-    #[test]
-    fn every_tool_has_a_schema_and_hints() {
-        for tool in tools().as_array().unwrap() {
-            assert!(tool["inputSchema"]["type"] == "object", "{}", tool["name"]);
-            assert!(
-                tool["annotations"]["readOnlyHint"].is_boolean(),
-                "{}",
-                tool["name"]
-            );
-        }
-    }
-}
+mod tests;
